@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenixRecover — Deleted-Only Offline Android Recovery | MKCT GENIX</title>
+  <meta name="description" content="GenixRecover is a 100% offline native Android deleted-media recovery utility powered by a 3-Layer Deleted-Only Filter. Developed by Malith Poorna under MKCT GENIX." />
+  <meta name="theme-color" content="#050810" />
+  <link id="site-favicon" rel="icon" type="image/png" href="assets/logos/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "genix-void": "#050810",
+            "genix-bg": "#070B14",
+            "genix-surface": "#101827",
+            "genix-elevated": "#182338",
+            "genix-cyan": "#00E5FF",
+            "genix-emerald": "#00E676",
+            "genix-danger": "#FF3D71",
+            "genix-amber": "#FFB300",
+            "genix-violet": "#7C4DFF",
+            "genix-border": "#23324D"
+          },
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            display: ["Space Grotesk", "Inter", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/custom-3d.css" />
+</head>
+<body class="select-none bg-genix-bg text-slate-200 font-sans antialiased">
+
+  <div id="scroll-progress-bar"></div>
+
+  <div id="devtools-guard-overlay" class="fixed inset-0 z-[200] hidden items-center justify-center bg-genix-void/95 backdrop-blur-xl p-6 text-center">
+    <div class="max-w-md w-full rounded-2xl bg-genix-surface border border-genix-cyan/40 p-8 shadow-2xl">
+      <div class="w-14 h-14 mx-auto mb-5 rounded-xl bg-genix-cyan/10 border border-genix-cyan/40 flex items-center justify-center text-genix-cyan">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7.5 3v5.5c0 4.8-3.2 8.7-7.5 9.5-4.3-.8-7.5-4.7-7.5-9.5V6L12 3z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.2l1.8 1.8 3.6-4" />
+        </svg>
+      </div>
+      <h2 class="font-display text-xl font-bold text-white mb-2">Protected Forensic Portal</h2>
+      <p class="text-sm text-slate-400 leading-relaxed">Developer inspection tools are restricted on this official <span data-config-text="brandOwner">MKCT GENIX</span> release portal. Close Developer Tools to resume browsing normally.</p>
+    </div>
+  </div>
+
+  <header id="main-navbar" class="glass-nav fixed top-0 inset-x-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 group no-drag">
+        <div class="w-10 h-10 rounded-xl bg-genix-surface border border-genix-cyan/35 p-1 flex items-center justify-center shadow-lg shadow-genix-cyan/10 group-hover:border-genix-cyan transition-colors">
+          <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="GenixRecover Logo" class="w-full h-full object-contain rounded-lg" />
+        </div>
+        <div class="flex flex-col">
+          <span data-config-text="appName" class="font-display text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-white via-genix-cyan to-genix-emerald bg-clip-text text-transparent">GenixRecover</span>
+          <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-slate-400 hidden sm:block">MKCT GENIX</span>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+        <a href="#engine" class="hover:text-genix-cyan transition-colors">Engine</a>
+        <a href="#features" class="hover:text-genix-cyan transition-colors">Features</a>
+        <a href="#simulator" class="hover:text-genix-cyan transition-colors">Simulator</a>
+        <a href="#how-to-use" class="hover:text-genix-cyan transition-colors">How to Use</a>
+        <a href="#privacy" class="hover:text-genix-cyan transition-colors">Privacy</a>
+        <a href="#faq" class="hover:text-genix-cyan transition-colors">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="#download" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-genix-emerald to-genix-cyan text-genix-void font-semibold text-sm hover:brightness-110 transition-all shadow-lg shadow-genix-cyan/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 18h16" />
+          </svg>
+          <span>Download APK</span>
+        </a>
+        <button id="mobile-menu-toggle" type="button" aria-label="Toggle Menu" aria-expanded="false" class="lg:hidden w-10 h-10 rounded-xl bg-genix-surface border border-genix-border flex items-center justify-center text-slate-200 hover:border-genix-cyan transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu-drawer" class="hidden lg:hidden bg-genix-void/95 backdrop-blur-xl border-t border-genix-border px-4 pt-3 pb-6">
+      <div class="flex flex-col gap-2 text-sm font-medium">
+        <a href="#engine" class="mobile-nav-link px-4 py-2.5 rounded-xl hover:bg-genix-surface text-slate-200">3-Layer Engine</a>
+        <a href="#features" class="mobile-nav-link px-4 py-2.5 rounded-xl hover:bg-genix-surface text-slate-200">Core Features</a>
+        <a href="#simulator" class="mobile-nav-link px-4 py-2.5 rounded-xl hover:bg-genix-surface text-slate-200">Live UI Simulator</a>
+        <a href="#how-to-use" class="mobile-nav-link px-4 py-2.5 rounded-xl hover:bg-genix-surface text-slate-200">How to Use</a>
+        <a href="#privacy" class="mobile-nav-link px-4 py-2.5 rounded-xl hover:bg-genix-surface text-slate-200">Privacy &amp; Wipe</a>
+        <a href="#faq" class="mobile-nav-link px-4 py-2.5 rounded-xl hover:bg-genix-surface text-slate-200">FAQ &amp; Ecosystem</a>
+        <a href="#download" class="mobile-nav-link mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-genix-emerald to-genix-cyan text-genix-void font-semibold">
+          <span>Download Signed APK v<span data-config-text="version">1.0.0</span></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <section class="relative min-h-screen pt-28 pb-20 lg:pt-32 lg:pb-24 bg-genix-void overflow-hidden flex items-center">
+      <canvas id="hero-3d-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-genix-void/30 to-genix-bg pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+          <div class="lg:col-span-7 space-y-7">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-genix-surface/85 border border-genix-cyan/35 text-xs font-mono text-genix-cyan shadow-lg shadow-genix-cyan/10">
+              <span class="w-2 h-2 rounded-full bg-genix-emerald animate-pulse"></span>
+              <span>Powered by <strong data-config-text="brandOwner" class="text-white">MKCT GENIX</strong></span>
+              <span class="text-slate-500">|</span>
+              <span>v<span data-config-text="version">1.0.0</span></span>
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+              Deleted-Only Photo Recovery.
+              <span class="block mt-1 bg-gradient-to-r from-genix-cyan via-sky-300 to-genix-emerald bg-clip-text text-transparent">Zero Gallery Clutter.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+              Engineered natively in <span class="text-white font-medium">Kotlin &amp; Jetpack Compose</span>, GenixRecover isolates real deleted media traces from trash bins, hidden caches, raw headers, and <span class="font-mono text-genix-cyan text-sm">.thumbdata</span> binaries using a 3-Layer Deleted-Only Filter — running <span class="text-genix-emerald font-medium">100% offline</span> at 60/120fps.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a href="#download" class="cta-glow inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-genix-emerald to-genix-cyan text-genix-void font-bold text-sm sm:text-base hover:scale-[1.02] transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 18h16" />
+                </svg>
+                <span>Download Official APK</span>
+              </a>
+              <a href="#simulator" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-genix-surface/90 border border-genix-border text-white font-semibold text-sm sm:text-base hover:border-genix-cyan hover:text-genix-cyan transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-5.197-3.03A1 1 0 008 9v6a1 1 0 001.555.832l5.197-3.03a1 1 0 000-1.664z" />
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+                <span>See How It Works</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div class="px-3.5 py-2.5 rounded-xl bg-genix-surface/75 border border-genix-border flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-genix-emerald shrink-0"></span>
+                <span class="text-xs font-medium text-slate-200">100% Offline</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-genix-surface/75 border border-genix-border flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-genix-cyan shrink-0"></span>
+                <span class="text-xs font-medium text-slate-200">No Root Needed</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-genix-surface/75 border border-genix-border flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-genix-violet shrink-0"></span>
+                <span class="text-xs font-medium text-slate-200">3-Layer Filter</span>
+              </div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-genix-surface/75 border border-genix-border flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-genix-amber shrink-0"></span>
+                <span class="text-xs font-medium text-slate-200">60/120fps UI</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex justify-center perspective-stage">
+            <div class="tilt-3d relative w-full max-w-[330px]" data-tilt-x="8" data-tilt-y="10">
+
+              <div class="tilt-depth-lg hidden sm:flex absolute -top-5 -left-10 z-20 px-3.5 py-2 rounded-xl bg-genix-elevated/95 border border-genix-cyan/40 shadow-xl items-center gap-2.5 float-badge">
+                <span class="w-2.5 h-2.5 rounded-full bg-genix-cyan"></span>
+                <div>
+                  <div class="text-[10px] font-mono uppercase text-slate-400">Gallery Skipped</div>
+                  <div class="text-xs font-bold font-mono text-white">1,842 Active</div>
+                </div>
+              </div>
+
+              <div class="tilt-depth-lg hidden sm:flex absolute -bottom-4 -right-8 z-20 px-3.5 py-2 rounded-xl bg-genix-elevated/95 border border-genix-emerald/45 shadow-xl items-center gap-2.5 float-badge-alt">
+                <span class="w-2.5 h-2.5 rounded-full bg-genix-emerald"></span>
+                <div>
+                  <div class="text-[10px] font-mono uppercase text-slate-400">Cloud Uploads</div>
+                  <div class="text-xs font-bold font-mono text-genix-emerald">0 Bytes Sent</div>
+                </div>
+              </div>
+
+              <div class="device-mockup relative rounded-[2.6rem] bg-genix-void border-[5px] border-genix-elevated p-4 overflow-hidden">
+                <div class="w-24 h-4 mx-auto mb-3 rounded-full bg-black border border-genix-border/60"></div>
+
+                <div class="rounded-[1.9rem] bg-gradient-to-b from-genix-void via-genix-bg to-genix-surface border border-genix-border/70 p-4 flex flex-col items-center text-center">
+                  <div class="w-full flex items-center justify-between text-[10px] font-mono text-slate-400 mb-4">
+                    <span class="text-genix-cyan">FORENSIC RADAR</span>
+                    <span class="text-genix-emerald">OFFLINE</span>
+                  </div>
+
+                  <div class="relative w-48 h-48 flex items-center justify-center my-2 tilt-depth-md">
+                    <div class="absolute inset-0 rounded-full border border-genix-cyan/30"></div>
+                    <div class="absolute inset-4 rounded-full border border-genix-cyan/25"></div>
+                    <div class="absolute inset-9 rounded-full border border-genix-emerald/30"></div>
+                    <div class="absolute inset-0 rounded-full border border-genix-cyan/40 radar-pulse-ring"></div>
+                    <div class="absolute inset-0 rounded-full border border-genix-emerald/35 radar-pulse-ring-delay"></div>
+                    <div class="absolute inset-1 rounded-full radar-sweep"></div>
+                    <div class="relative z-10 w-24 h-24 rounded-2xl bg-genix-void/90 border border-genix-cyan/50 p-2.5 shadow-2xl shadow-genix-cyan/25">
+                      <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="GenixRecover 3D Emblem" class="w-full h-full object-contain rounded-xl" />
+                    </div>
+                  </div>
+
+                  <div class="mt-3">
+                    <div class="font-display text-lg font-bold bg-gradient-to-r from-white via-genix-cyan to-genix-emerald bg-clip-text text-transparent">GenixRecover</div>
+                    <div class="text-[11px] font-mono text-slate-400 mt-0.5">3-Layer Deleted-Only Engine</div>
+                  </div>
+
+                  <div class="w-full grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-genix-border/70 text-left">
+                    <div class="rounded-lg bg-genix-void/70 border border-genix-border/60 p-2">
+                      <div class="text-[9px] font-mono text-slate-400">LAYER 1</div>
+                      <div class="text-[11px] font-semibold text-genix-cyan">HashSet</div>
+                    </div>
+                    <div class="rounded-lg bg-genix-void/70 border border-genix-border/60 p-2">
+                      <div class="text-[9px] font-mono text-slate-400">LAYER 2</div>
+                      <div class="text-[11px] font-semibold text-genix-emerald">CRC32</div>
+                    </div>
+                    <div class="rounded-lg bg-genix-void/70 border border-genix-border/60 p-2">
+                      <div class="text-[9px] font-mono text-slate-400">LAYER 3</div>
+                      <div class="text-[11px] font-semibold text-genix-violet">64b dHash</div>
+                    </div>
+                  </div>
+
+                  <div class="w-full mt-3 px-3 py-2 rounded-xl bg-genix-emerald/10 border border-genix-emerald/35 flex items-center justify-between text-[11px]">
+                    <span class="font-mono text-genix-emerald">dHash Hamming ≤ 6</span>
+                    <span class="text-slate-300 font-medium">Active</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="engine" class="relative py-24 bg-genix-bg border-t border-genix-border/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="max-w-3xl mx-auto text-center mb-16 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-genix-cyan/10 border border-genix-cyan/30 text-xs font-mono text-genix-cyan mb-4">
+            <span>CORE FORENSIC ARCHITECTURE</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white">The 3-Layer Deleted-Only Engine</h2>
+          <p class="text-slate-400 mt-4 text-base sm:text-lg leading-relaxed">
+            Legacy recovery apps dump your entire intact phone gallery into results. GenixRecover executes a sequential three-layer exclusion pipeline before and during every scan so only real deleted traces surface.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+          <div class="lg:col-span-5 space-y-5 reveal">
+            <div class="rounded-2xl bg-genix-surface border border-genix-danger/35 p-6">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono uppercase tracking-wider text-genix-danger">Legacy Android Scanners</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-genix-danger/15 text-genix-danger text-xs font-mono">High Noise</span>
+              </div>
+              <div class="text-2xl font-display font-bold text-white mb-2">
+                <span data-count-to="4820" data-count-suffix="+">4820+</span> Mixed Files Dumped
+              </div>
+              <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                Indiscriminately crawls storage and forces you to scroll past thousands of photos still sitting in your Gallery, cached copies, and duplicate thumbnails.
+              </p>
+              <div class="w-full h-2.5 rounded-full bg-genix-void overflow-hidden flex">
+                <div class="w-[88%] bg-genix-danger/70"></div>
+                <div class="w-[12%] bg-slate-600"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-2">
+                <span>88% Intact Gallery &amp; Junk</span>
+                <span>12% Real Deleted</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-genix-surface border border-genix-emerald/45 p-6 shadow-xl shadow-genix-emerald/5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono uppercase tracking-wider text-genix-emerald">GenixRecover 3-Layer Pipeline</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-genix-emerald/15 text-genix-emerald text-xs font-mono">Deleted-Only</span>
+              </div>
+              <div class="text-2xl font-display font-bold text-white mb-2">
+                <span data-count-to="100" data-count-suffix="%">100%</span> Filtered Precision
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed mb-4">
+                Cross-checks active MediaStore paths, partial CRC32 signatures, and 64-bit perceptual dHash fingerprints to strip out existing gallery items and thumbnails automatically.
+              </p>
+              <div class="w-full h-2.5 rounded-full bg-genix-void overflow-hidden flex">
+                <div class="w-full bg-gradient-to-r from-genix-cyan to-genix-emerald"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono text-genix-emerald mt-2">
+                <span>Active Gallery Auto-Skipped</span>
+                <span>Clean Deleted Traces</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 relative pl-8 sm:pl-12 space-y-6">
+            <div class="absolute left-3 sm:left-4 top-4 bottom-4 w-0.5 bg-genix-border rounded-full overflow-hidden">
+              <div id="engine-progress-beam" class="w-full bg-gradient-to-b from-genix-cyan via-genix-emerald to-genix-violet shadow-[0_0_12px_#00E5FF]" style="height: 0%;"></div>
+            </div>
+
+            <div class="engine-layer-card reveal rounded-2xl bg-genix-surface border border-genix-border p-6 relative" data-reveal-delay="0">
+              <div class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-7 w-7 h-7 rounded-full bg-genix-void border-2 border-genix-cyan text-genix-cyan font-mono text-xs font-bold flex items-center justify-center shadow-lg shadow-genix-cyan/30">01</div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="font-display text-xl font-bold text-white">Layer 1 — MediaStore Active Index Exclusion</h3>
+                <span class="px-2.5 py-1 rounded-md bg-genix-cyan/10 border border-genix-cyan/30 font-mono text-[11px] text-genix-cyan">O(1) HashSet</span>
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Before scanning directories, GenixRecover queries the Android <span class="font-mono text-genix-cyan">MediaStore</span> database for all active photos, videos, audio, and documents, loading their normalized paths into a fast in-memory <span class="font-mono text-white">HashSet</span>. Any matching intact gallery path is skipped instantaneously.
+              </p>
+            </div>
+
+            <div class="engine-layer-card reveal rounded-2xl bg-genix-surface border border-genix-border p-6 relative" data-reveal-delay="120">
+              <div class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-7 w-7 h-7 rounded-full bg-genix-void border-2 border-genix-emerald text-genix-emerald font-mono text-xs font-bold flex items-center justify-center shadow-lg shadow-genix-emerald/30">02</div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="font-display text-xl font-bold text-white">Layer 2 — Partial Binary Signature Filter</h3>
+                <span class="px-2.5 py-1 rounded-md bg-genix-emerald/10 border border-genix-emerald/30 font-mono text-[11px] text-genix-emerald">CRC32 • 4KB + 4KB</span>
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Files discovered inside hidden caches or trash directories are verified via a lightweight <span class="font-mono text-genix-emerald">CRC32</span> fingerprint combining total file length with the first <span class="font-mono text-white">4 KB</span> and last <span class="font-mono text-white">4 KB</span> of binary data — eliminating exact active duplicates and redundant cache hits automatically.
+              </p>
+            </div>
+
+            <div class="engine-layer-card reveal rounded-2xl bg-genix-surface border border-genix-border p-6 relative" data-reveal-delay="240">
+              <div class="absolute -left-[2.15rem] sm:-left-[2.65rem] top-7 w-7 h-7 rounded-full bg-genix-void border-2 border-genix-violet text-genix-violet font-mono text-xs font-bold flex items-center justify-center shadow-lg shadow-genix-violet/30">03</div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="font-display text-xl font-bold text-white">Layer 3 — Perceptual Visual Fingerprint</h3>
+                <span class="px-2.5 py-1 rounded-md bg-genix-violet/15 border border-genix-violet/40 font-mono text-[11px] text-genix-violet">64-bit dHash ≤ 6</span>
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Thumbnails stored in <span class="font-mono text-white">.thumbnails</span> or carved from <span class="font-mono text-white">.thumbdata</span> binaries have lower resolutions than originals, so byte sizes never match. GenixRecover computes a <span class="font-mono text-genix-violet">64-bit grayscale dHash</span> and checks Hamming distances (<span class="font-mono text-white">threshold ≤ 6 bits</span>) against active gallery fingerprints to hide thumbnails of photos that still exist.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="relative py-24 bg-genix-void border-t border-genix-border/50 cyber-grid-overlay">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="max-w-3xl mx-auto text-center mb-16 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-genix-emerald/10 border border-genix-emerald/30 text-xs font-mono text-genix-emerald mb-4">
+            <span>DEEP CARVING &amp; ZERO-LAG SUITE</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white">Forensic Modules Built for Speed</h2>
+          <p class="text-slate-400 mt-4 text-base sm:text-lg leading-relaxed">
+            Every screen and background worker in GenixRecover is tuned for low memory usage, smooth 60/120fps scrolling, and maximum non-root trace recovery.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 perspective-stage">
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6" data-tilt-x="6" data-tilt-y="8" data-reveal-delay="0">
+            <div class="w-11 h-11 rounded-xl bg-genix-cyan/10 border border-genix-cyan/35 flex items-center justify-center text-genix-cyan mb-4 tilt-depth-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V7M4 7c0-1.1.9-2 2-2h12a2 2 0 012 2M4 7h16M8 11h8M8 15h5" />
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono text-genix-cyan mb-1">64 KB STREAMING CARVER</div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">Thumbdata Binary Carver</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+              Streams large <span class="font-mono text-white">.thumbdata3</span> / <span class="font-mono text-white">.thumbdata4</span> blobs in 64 KB chunks to carve embedded JPEG frames (<span class="font-mono text-genix-cyan">FF D8 FF</span> to <span class="font-mono text-genix-cyan">FF D9</span>) without exhausting RAM.
+            </p>
+            <div class="text-xs font-mono text-slate-400 bg-genix-void/80 border border-genix-border/80 rounded-lg px-3 py-2">
+              HEADER: <span class="text-genix-cyan">FF D8 FF</span> ... <span class="text-genix-emerald">FF D9</span>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6" data-tilt-x="6" data-tilt-y="8" data-reveal-delay="80">
+            <div class="w-11 h-11 rounded-xl bg-genix-emerald/10 border border-genix-emerald/35 flex items-center justify-center text-genix-emerald mb-4 tilt-depth-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono text-genix-emerald mb-1">RAW HEADER INSPECTOR</div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">Magic-Byte Raw Detector</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+              Reads raw signature bytes inside extension-less or obfuscated files (<span class="font-mono text-white">.0</span>, <span class="font-mono text-white">.tmp</span>, <span class="font-mono text-white">.bak</span>, <span class="font-mono text-white">.nomedia</span>) to uncover hidden JPG, PNG, WEBP, MP4, MKV, MP3, and PDF traces.
+            </p>
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-mono">
+              <span class="px-2 py-0.5 rounded bg-genix-elevated text-genix-cyan">.0</span>
+              <span class="px-2 py-0.5 rounded bg-genix-elevated text-genix-emerald">.tmp</span>
+              <span class="px-2 py-0.5 rounded bg-genix-elevated text-genix-amber">.bak</span>
+              <span class="px-2 py-0.5 rounded bg-genix-elevated text-genix-violet">.nomedia</span>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6" data-tilt-x="6" data-tilt-y="8" data-reveal-delay="160">
+            <div class="w-11 h-11 rounded-xl bg-genix-amber/10 border border-genix-amber/35 flex items-center justify-center text-genix-amber mb-4 tilt-depth-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono text-genix-amber mb-1">NOISE ELIMINATION</div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">Smart Junk Blocker</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+              Automatically strips out files below <span class="font-mono text-white">50 KB</span> (photos) or <span class="font-mono text-white">20 KB</span> (other media) and images smaller than <span class="font-mono text-white">150×150 px</span> so ad banners, app icons, and tiny stickers stay out of your results.
+            </p>
+            <div class="text-xs font-mono text-genix-amber bg-genix-amber/10 border border-genix-amber/25 rounded-lg px-3 py-2">
+              Filter Threshold: &lt;50 KB / &lt;150×150 px
+            </div>
+          </article>
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6 lg:col-span-2" data-tilt-x="5" data-tilt-y="6" data-reveal-delay="220">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <div class="text-[11px] font-mono text-genix-violet mb-1">FOUR DEDICATED SCAN MODES</div>
+                <h3 class="font-display text-xl font-bold text-white">Multi-Category Deep Recovery</h3>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-genix-elevated border border-genix-border text-xs font-mono text-slate-300">29+ Media Formats</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div class="rounded-xl bg-genix-void/80 border border-genix-cyan/30 p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-display font-semibold text-genix-cyan">Photos</span>
+                  <span class="text-[10px] font-mono text-slate-400">5 Formats</span>
+                </div>
+                <p class="text-xs font-mono text-slate-300">JPG, PNG, WEBP, HEIC, BMP</p>
+              </div>
+              <div class="rounded-xl bg-genix-void/80 border border-genix-violet/35 p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-display font-semibold text-genix-violet">Videos</span>
+                  <span class="text-[10px] font-mono text-slate-400">6 Formats</span>
+                </div>
+                <p class="text-xs font-mono text-slate-300">MP4, MKV, 3GP, MOV, AVI, WEBM</p>
+              </div>
+              <div class="rounded-xl bg-genix-void/80 border border-genix-emerald/35 p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-display font-semibold text-genix-emerald">Audio</span>
+                  <span class="text-[10px] font-mono text-slate-400">8 Formats</span>
+                </div>
+                <p class="text-xs font-mono text-slate-300">MP3, WAV, M4A, AAC, OGG, OPUS, AMR, FLAC</p>
+              </div>
+              <div class="rounded-xl bg-genix-void/80 border border-genix-amber/35 p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-display font-semibold text-genix-amber">Documents</span>
+                  <span class="text-[10px] font-mono text-slate-400">10 Formats</span>
+                </div>
+                <p class="text-xs font-mono text-slate-300">PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, ZIP, APK</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6" data-tilt-x="6" data-tilt-y="8" data-reveal-delay="280">
+            <div class="w-11 h-11 rounded-xl bg-genix-cyan/10 border border-genix-cyan/35 flex items-center justify-center text-genix-cyan mb-4 tilt-depth-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono text-genix-cyan mb-1">60/120FPS BATCHED UI</div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">Zero-Lag Performance</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Scans asynchronously on <span class="font-mono text-white">Dispatchers.IO</span>, emits batched snapshots every <span class="font-mono text-genix-cyan">150 ms</span>, and decodes grid previews via Coil <span class="font-mono text-white">RGB_565</span> (256 px) plus an LRU video frame cache to prevent OOM crashes.
+            </p>
+          </article>
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6" data-tilt-x="6" data-tilt-y="8" data-reveal-delay="320">
+            <div class="w-11 h-11 rounded-xl bg-genix-violet/15 border border-genix-violet/40 flex items-center justify-center text-genix-violet mb-4 tilt-depth-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono text-genix-violet mb-1">INSPECT BEFORE RESTORE</div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">Universal Media Previewer</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Full-screen Pinch-to-Zoom &amp; Double-Tap Photo Viewer, In-App Video Player with seek bar, In-App Audio Player, inline text preview, and safe fallback UI for partially overwritten files.
+            </p>
+          </article>
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6" data-tilt-x="6" data-tilt-y="8" data-reveal-delay="380">
+            <div class="w-11 h-11 rounded-xl bg-genix-emerald/10 border border-genix-emerald/35 flex items-center justify-center text-genix-emerald mb-4 tilt-depth-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono text-genix-emerald mb-1">ONE-TAP GALLERY INDEXING</div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">Instant Restore &amp; Vault</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Copies recovered files cleanly into <span class="font-mono text-genix-emerald">/Pictures/GenixRecover</span> and fires <span class="font-mono text-white">MediaScannerConnection</span> so items appear in your Gallery immediately, managed via the built-in Restored Vault.
+            </p>
+          </article>
+
+          <article class="bento-card tilt-3d reveal rounded-2xl p-6" data-tilt-x="6" data-tilt-y="8" data-reveal-delay="440">
+            <div class="w-11 h-11 rounded-xl bg-genix-cyan/10 border border-genix-cyan/35 flex items-center justify-center text-genix-cyan mb-4 tilt-depth-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div class="text-[11px] font-mono text-genix-cyan mb-1">ADAPTIVE VECTOR &amp; PERMISSIONS</div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">Dark Cyber Launch &amp; Gate</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Zero white-flash startup on <span class="font-mono text-white">#050810</span> with adaptive vector icon, transparent <span class="font-mono text-genix-cyan">MANAGE_EXTERNAL_STORAGE</span> redirect on Android 11+, and legacy storage flow on Android 8–10.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="simulator" class="relative py-24 bg-genix-bg border-t border-genix-border/50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="max-w-3xl mx-auto text-center mb-14 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-genix-cyan/10 border border-genix-cyan/30 text-xs font-mono text-genix-cyan mb-4">
+            <span>ZERO-SCREENSHOT LIVE CODED SIMULATOR</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white">Experience GenixRecover Live</h2>
+          <p class="text-slate-400 mt-4 text-base sm:text-lg">
+            Test every key screen right inside your browser — toggle smart filters, pause live radar scanning, filter recovered traces, and preview restored media.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+
+          <div class="lg:col-span-5 space-y-4 reveal">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-sim-tab="splash" class="px-3.5 py-2 rounded-xl border text-xs font-mono transition-all bg-genix-surface/70 border-genix-border text-slate-300 hover:border-genix-cyan">01. Splash Radar</button>
+              <button type="button" data-sim-tab="home" class="px-3.5 py-2 rounded-xl border text-xs font-mono transition-all bg-genix-cyan/15 border-genix-cyan text-genix-cyan">02. Home Dashboard</button>
+              <button type="button" data-sim-tab="scan" class="px-3.5 py-2 rounded-xl border text-xs font-mono transition-all bg-genix-surface/70 border-genix-border text-slate-300 hover:border-genix-cyan">03. Radar Scan</button>
+              <button type="button" data-sim-tab="grid" class="px-3.5 py-2 rounded-xl border text-xs font-mono transition-all bg-genix-surface/70 border-genix-border text-slate-300 hover:border-genix-cyan">04. Results Grid</button>
+              <button type="button" data-sim-tab="preview" class="px-3.5 py-2 rounded-xl border text-xs font-mono transition-all bg-genix-surface/70 border-genix-border text-slate-300 hover:border-genix-cyan">05. Media Previewer</button>
+            </div>
+
+            <div class="rounded-2xl bg-genix-surface border border-genix-border p-6 space-y-3">
+              <div id="sim-active-badge" class="text-[11px] font-mono text-genix-cyan tracking-wider">SCREEN 02 • TELEMETRY &amp; CONTROLS</div>
+              <h3 id="sim-active-title" class="font-display text-2xl font-bold text-white">Home Dashboard &amp; Smart Toggles</h3>
+              <p id="sim-active-desc" class="text-sm text-slate-300 leading-relaxed">
+                Real-time StatFs circular storage gauge, interactive 3-Layer Deleted-Only switches, four media category deep scans, and live Restored Vault counter.
+              </p>
+              <div class="pt-3 border-t border-genix-border/70 flex flex-wrap gap-3 text-xs font-mono text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-genix-emerald"></span>Interactive Controls</span>
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-genix-cyan"></span>Pure HTML/CSS/JS</span>
+                <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-genix-violet"></span>60fps SVG Motion</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-genix-void/70 border border-genix-border/70 p-4 text-xs text-slate-400 leading-relaxed">
+              <span class="text-genix-emerald font-mono font-semibold">TRY IT:</span> Click any toggle on the Home screen, hit <span class="text-white font-mono">Pause</span> on the Radar Scan screen, filter chips on the Results Grid, or switch between Photo/Video/Audio in the Media Previewer.
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 flex justify-center sim-stage reveal-scale">
+            <div id="sim-phone-shell" class="sim-phone-shell device-mockup w-full max-w-[360px] rounded-[2.7rem] bg-genix-void border-[6px] border-genix-elevated p-3.5">
+              <div class="flex items-center justify-between px-4 pt-1 pb-2.5 text-[10px] font-mono text-slate-400">
+                <span>12:45</span>
+                <div class="w-20 h-3.5 rounded-full bg-black border border-genix-border/60"></div>
+                <span class="text-genix-emerald">OFFLINE</span>
+              </div>
+
+              <div class="rounded-[2rem] bg-genix-bg border border-genix-border/80 h-[560px] overflow-hidden relative flex flex-col">
+
+                <div data-sim-screen="splash" class="sim-screen flex-col items-center justify-between h-full p-6 bg-genix-void text-center">
+                  <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-500 mt-4">Zero White-Flash • #050810</div>
+                  <div class="flex flex-col items-center">
+                    <div class="relative w-44 h-44 flex items-center justify-center mb-6">
+                      <div class="absolute inset-0 rounded-full border border-genix-cyan/35"></div>
+                      <div class="absolute inset-4 rounded-full border border-genix-cyan/25"></div>
+                      <div class="absolute inset-0 rounded-full border border-genix-cyan/50 radar-pulse-ring"></div>
+                      <div class="absolute inset-0 rounded-full border border-genix-emerald/40 radar-pulse-ring-delay"></div>
+                      <div class="absolute inset-1 rounded-full radar-sweep"></div>
+                      <div class="relative z-10 w-20 h-20 rounded-2xl bg-genix-void border border-genix-cyan/50 p-2">
+                        <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="Splash Logo" class="w-full h-full object-contain rounded-lg" />
+                      </div>
+                    </div>
+                    <div class="font-display text-2xl font-bold bg-gradient-to-r from-white via-genix-cyan to-genix-emerald bg-clip-text text-transparent">GenixRecover</div>
+                    <div class="text-xs font-mono text-slate-400 mt-1">Initializing 3-Layer Filter...</div>
+                    <button type="button" data-sim-jump="home" class="mt-6 px-4 py-1.5 rounded-full bg-genix-cyan/15 border border-genix-cyan/40 text-genix-cyan text-xs font-mono hover:bg-genix-cyan/25 transition-colors">Enter Dashboard →</button>
+                  </div>
+                  <div class="text-[11px] font-mono text-slate-500 pb-2">Powered by <span class="text-slate-300">MKCT GENIX</span></div>
+                </div>
+
+                <div data-sim-screen="home" class="sim-screen active flex-col justify-between h-full p-4 overflow-y-auto">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="Mini Logo" class="w-6 h-6 rounded-md" />
+                        <span class="font-display font-bold text-sm text-white">GenixRecover</span>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full bg-genix-emerald/15 text-genix-emerald text-[10px] font-mono">StatFs Live</span>
+                    </div>
+
+                    <div class="rounded-2xl bg-genix-surface border border-genix-border p-3.5 flex items-center gap-3.5">
+                      <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                        <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                          <circle cx="32" cy="32" r="26" fill="none" stroke="#182338" stroke-width="6"></circle>
+                          <circle cx="32" cy="32" r="26" fill="none" stroke="#00E5FF" stroke-width="6" stroke-dasharray="163.36" stroke-dashoffset="52.27" stroke-linecap="round"></circle>
+                        </svg>
+                        <span class="absolute text-xs font-mono font-bold text-white">68%</span>
+                      </div>
+                      <div class="flex-1 min-w-0">
+                        <div class="text-xs font-semibold text-white">Internal Storage</div>
+                        <div class="text-[11px] font-mono text-slate-300 mt-0.5">87.4 GB / 128 GB</div>
+                        <div class="text-[10px] font-mono text-genix-emerald mt-0.5">40.6 GB Free Space</div>
+                      </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-genix-surface border border-genix-border p-3 space-y-2">
+                      <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Smart Engine Filters</div>
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-200">Deleted Photos Only (3-Layer)</span>
+                        <button type="button" data-engine-toggle aria-pressed="true" class="w-9 h-5 rounded-full bg-genix-emerald relative transition-colors">
+                          <span class="toggle-knob block w-4 h-4 rounded-full bg-white translate-x-4 transition-transform"></span>
+                        </button>
+                      </div>
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-200">Deep Thumbdata Carving</span>
+                        <button type="button" data-engine-toggle aria-pressed="true" class="w-9 h-5 rounded-full bg-genix-emerald relative transition-colors">
+                          <span class="toggle-knob block w-4 h-4 rounded-full bg-white translate-x-4 transition-transform"></span>
+                        </button>
+                      </div>
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-200">Smart Junk Blocker (&lt;50 KB)</span>
+                        <button type="button" data-engine-toggle aria-pressed="true" class="w-9 h-5 rounded-full bg-genix-emerald relative transition-colors">
+                          <span class="toggle-knob block w-4 h-4 rounded-full bg-white translate-x-4 transition-transform"></span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <button type="button" data-sim-jump="scan" class="w-full text-left rounded-2xl bg-gradient-to-r from-genix-cyan/20 via-genix-surface to-genix-emerald/15 border border-genix-cyan/50 p-3.5 hover:border-genix-cyan transition-colors">
+                      <div class="flex items-center justify-between">
+                        <div>
+                          <div class="text-xs font-display font-bold text-white">Deep Photo Recovery</div>
+                          <div class="text-[10px] font-mono text-genix-cyan mt-0.5">JPG • PNG • WEBP • HEIC • BMP</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-genix-cyan text-genix-void font-mono text-[10px] font-bold">SCAN</span>
+                      </div>
+                    </button>
+
+                    <div class="grid grid-cols-3 gap-2">
+                      <button type="button" data-sim-jump="scan" class="rounded-xl bg-genix-surface border border-genix-violet/40 p-2.5 text-center hover:bg-genix-elevated transition-colors">
+                        <div class="text-xs font-semibold text-genix-violet">Videos</div>
+                        <div class="text-[9px] font-mono text-slate-400 mt-0.5">MP4 / MKV</div>
+                      </button>
+                      <button type="button" data-sim-jump="scan" class="rounded-xl bg-genix-surface border border-genix-emerald/40 p-2.5 text-center hover:bg-genix-elevated transition-colors">
+                        <div class="text-xs font-semibold text-genix-emerald">Audio</div>
+                        <div class="text-[9px] font-mono text-slate-400 mt-0.5">MP3 / WAV</div>
+                      </button>
+                      <button type="button" data-sim-jump="scan" class="rounded-xl bg-genix-surface border border-genix-amber/40 p-2.5 text-center hover:bg-genix-elevated transition-colors">
+                        <div class="text-xs font-semibold text-genix-amber">Docs</div>
+                        <div class="text-[9px] font-mono text-slate-400 mt-0.5">PDF / ZIP</div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <button type="button" data-sim-jump="grid" class="w-full mt-2 rounded-xl bg-genix-elevated border border-genix-border px-3 py-2.5 flex items-center justify-between text-xs hover:border-genix-emerald transition-colors">
+                    <span class="font-medium text-white">Restored Vault</span>
+                    <span class="font-mono text-genix-emerald">14 Files →</span>
+                  </button>
+                </div>
+
+                <div data-sim-screen="scan" class="sim-screen flex-col justify-between h-full p-4">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-display font-bold text-white">Deep Radar Scan</span>
+                    <span class="text-[10px] font-mono text-genix-cyan">Dispatchers.IO</span>
+                  </div>
+
+                  <div class="flex flex-col items-center my-1">
+                    <div class="relative w-36 h-36 flex items-center justify-center">
+                      <div class="absolute inset-0 rounded-full border border-genix-cyan/35"></div>
+                      <div class="absolute inset-4 rounded-full border border-genix-cyan/20"></div>
+                      <div id="sim-scan-sweep" class="absolute inset-1 rounded-full radar-sweep-fast"></div>
+                      <div class="relative z-10 w-20 h-20 rounded-full bg-genix-void/90 border border-genix-cyan/40 flex flex-col items-center justify-center">
+                        <span id="sim-scan-pct" class="font-mono text-xl font-bold text-white">64%</span>
+                        <span class="text-[9px] font-mono text-genix-cyan">SCANNING</span>
+                      </div>
+                    </div>
+                    <div id="sim-scan-path" class="mt-2.5 w-full truncate text-center text-[10px] font-mono text-slate-400 bg-genix-void/80 border border-genix-border/70 rounded-lg px-2.5 py-1.5">
+                      /storage/emulated/0/DCIM/.thumbnails/.thumbdata4
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="rounded-xl bg-genix-surface border border-genix-border p-2">
+                      <div class="text-[9px] font-mono text-slate-400">FOUND</div>
+                      <div id="sim-scan-found" class="font-mono text-sm font-bold text-genix-emerald mt-0.5">139</div>
+                    </div>
+                    <div class="rounded-xl bg-genix-surface border border-genix-border p-2">
+                      <div class="text-[9px] font-mono text-slate-400">SIZE</div>
+                      <div id="sim-scan-size" class="font-mono text-sm font-bold text-genix-cyan mt-0.5">218.9 MB</div>
+                    </div>
+                    <div class="rounded-xl bg-genix-surface border border-genix-border p-2">
+                      <div class="text-[9px] font-mono text-slate-400">SKIPPED</div>
+                      <div id="sim-scan-skipped" class="font-mono text-sm font-bold text-genix-amber mt-0.5">1,177</div>
+                    </div>
+                  </div>
+
+                  <div class="overflow-hidden rounded-xl bg-genix-void/80 border border-genix-border p-2">
+                    <div class="text-[9px] font-mono text-slate-400 mb-1.5">LIVE DISCOVERY PREVIEW</div>
+                    <div id="sim-discovery-track" class="discovery-track">
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500/40 to-slate-900 border border-genix-cyan/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">JPG</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-500/40 to-slate-900 border border-genix-emerald/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">THD</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-violet-500/40 to-slate-900 border border-genix-violet/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">RAW</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-amber-500/40 to-slate-900 border border-genix-amber/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">TRSH</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-sky-500/40 to-slate-900 border border-genix-cyan/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">PNG</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500/40 to-slate-900 border border-genix-cyan/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">JPG</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-emerald-500/40 to-slate-900 border border-genix-emerald/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">THD</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-violet-500/40 to-slate-900 border border-genix-violet/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">RAW</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-amber-500/40 to-slate-900 border border-genix-amber/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">TRSH</div>
+                      <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-sky-500/40 to-slate-900 border border-genix-cyan/40 shrink-0 flex items-end p-1 text-[8px] font-mono text-white">PNG</div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" id="sim-scan-pause" class="py-2 rounded-xl bg-genix-elevated border border-genix-border text-xs font-semibold text-white hover:border-genix-cyan">Pause</button>
+                    <button type="button" id="sim-scan-restart" class="py-2 rounded-xl bg-genix-elevated border border-genix-border text-xs font-semibold text-slate-300 hover:border-genix-amber">Restart</button>
+                    <button type="button" data-sim-jump="grid" class="py-2 rounded-xl bg-genix-emerald text-genix-void text-xs font-bold">View Files</button>
+                  </div>
+                </div>
+
+                <div data-sim-screen="grid" class="sim-screen flex-col justify-between h-full p-3.5 relative">
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-display font-bold text-white">Recovered Traces</span>
+                      <button type="button" id="sim-grid-select-all" class="text-[11px] font-mono text-genix-cyan hover:underline">Select All</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                      <button type="button" data-grid-filter="all" class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-genix-cyan text-genix-void font-semibold shrink-0">All</button>
+                      <button type="button" data-grid-filter="trash" class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-genix-elevated text-slate-300 shrink-0">Trash</button>
+                      <button type="button" data-grid-filter="cache" class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-genix-elevated text-slate-300 shrink-0">Hidden Cache</button>
+                      <button type="button" data-grid-filter="thumbdata" class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-genix-elevated text-slate-300 shrink-0">Thumbdata</button>
+                      <button type="button" data-grid-filter="raw" class="px-2.5 py-1 rounded-full text-[10px] font-mono bg-genix-elevated text-slate-300 shrink-0">Raw Trace</button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                      <button type="button" data-grid-item data-source="trash" class="is-selected ring-2 ring-genix-emerald relative aspect-square rounded-xl bg-gradient-to-br from-cyan-600/45 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-genix-emerald text-genix-void text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-cyan">TRASH</div>
+                          <div class="text-[9px] font-mono text-slate-300">2.4 MB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="thumbdata" class="is-selected ring-2 ring-genix-emerald relative aspect-square rounded-xl bg-gradient-to-br from-emerald-600/40 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-genix-emerald text-genix-void text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-emerald">THUMBDATA</div>
+                          <div class="text-[9px] font-mono text-slate-300">412 KB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="cache" class="relative aspect-square rounded-xl bg-gradient-to-br from-violet-600/40 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-black/50 text-transparent border border-slate-500 text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-violet">CACHE</div>
+                          <div class="text-[9px] font-mono text-slate-300">1.1 MB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="raw" class="relative aspect-square rounded-xl bg-gradient-to-br from-amber-600/40 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-black/50 text-transparent border border-slate-500 text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-amber">RAW TRACE</div>
+                          <div class="text-[9px] font-mono text-slate-300">890 KB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="trash" class="relative aspect-square rounded-xl bg-gradient-to-br from-sky-600/40 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-black/50 text-transparent border border-slate-500 text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-cyan">TRASH</div>
+                          <div class="text-[9px] font-mono text-slate-300">3.7 MB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="thumbdata" class="relative aspect-square rounded-xl bg-gradient-to-br from-teal-600/40 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-black/50 text-transparent border border-slate-500 text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-emerald">THUMBDATA</div>
+                          <div class="text-[9px] font-mono text-slate-300">285 KB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="cache" class="relative aspect-square rounded-xl bg-gradient-to-br from-indigo-600/40 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-black/50 text-transparent border border-slate-500 text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-violet">CACHE</div>
+                          <div class="text-[9px] font-mono text-slate-300">1.9 MB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="raw" class="relative aspect-square rounded-xl bg-gradient-to-br from-rose-600/40 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-black/50 text-transparent border border-slate-500 text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-amber">RAW TRACE</div>
+                          <div class="text-[9px] font-mono text-slate-300">620 KB</div>
+                        </div>
+                      </button>
+                      <button type="button" data-grid-item data-source="trash" class="relative aspect-square rounded-xl bg-gradient-to-br from-cyan-500/35 via-slate-800 to-genix-void border border-genix-border p-1.5 flex flex-col justify-between text-left">
+                        <span class="sim-item-check self-end w-4 h-4 rounded-full bg-black/50 text-transparent border border-slate-500 text-[10px] font-bold flex items-center justify-center">✓</span>
+                        <div>
+                          <div class="text-[9px] font-mono text-genix-cyan">TRASH</div>
+                          <div class="text-[9px] font-mono text-slate-300">4.2 MB</div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="sim-grid-toast" class="opacity-0 pointer-events-none transition-opacity duration-300 absolute bottom-16 inset-x-3.5 px-3 py-2 rounded-xl bg-genix-void/95 border border-genix-emerald text-genix-emerald text-[10px] font-mono text-center shadow-xl">
+                    Restored to /Pictures/GenixRecover
+                  </div>
+
+                  <div class="rounded-xl bg-genix-elevated border border-genix-emerald/45 px-3 py-2.5 flex items-center justify-between gap-2">
+                    <span id="sim-grid-selected-count" class="text-xs font-mono text-white">2 files selected</span>
+                    <button type="button" id="sim-grid-restore-btn" class="px-3.5 py-1.5 rounded-lg bg-genix-emerald text-genix-void font-bold text-xs hover:brightness-110">Restore Now</button>
+                  </div>
+                </div>
+
+                <div data-sim-screen="preview" class="sim-screen flex-col justify-between h-full p-4">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-display font-bold text-white">Universal Previewer</span>
+                      <div class="flex gap-1">
+                        <button type="button" data-preview-mode="photo" class="px-2 py-0.5 rounded-md border text-[10px] font-mono bg-genix-cyan/20 text-genix-cyan border-genix-cyan/60">Photo</button>
+                        <button type="button" data-preview-mode="video" class="px-2 py-0.5 rounded-md border text-[10px] font-mono bg-genix-elevated text-slate-400 border-genix-border">Video</button>
+                        <button type="button" data-preview-mode="audio" class="px-2 py-0.5 rounded-md border text-[10px] font-mono bg-genix-elevated text-slate-400 border-genix-border">Audio</button>
+                      </div>
+                    </div>
+
+                    <div data-preview-view="photo" class="space-y-2.5">
+                      <div class="relative h-64 rounded-2xl bg-genix-void border border-genix-border overflow-hidden flex items-center justify-center">
+                        <div id="sim-photo-zoom-stage" class="w-full h-full bg-gradient-to-br from-genix-cyan/30 via-genix-surface to-genix-emerald/25 flex flex-col items-center justify-center transition-transform duration-300">
+                          <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="Recovered Preview" class="w-24 h-24 opacity-90 mb-2" />
+                          <span class="font-mono text-[11px] text-white">IMG_20261209_CARVED.jpg</span>
+                          <span class="font-mono text-[10px] text-genix-cyan">3024 × 4032 • 2.84 MB</span>
+                        </div>
+                        <button type="button" id="sim-photo-zoom-btn" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-genix-void/90 border border-genix-cyan/50 text-[10px] font-mono text-genix-cyan">2.0x Zoom</button>
+                      </div>
+                      <div class="text-[11px] font-mono text-slate-400">Source: <span class="text-genix-emerald">Thumbdata Binary Carver (FF D8 FF)</span></div>
+                    </div>
+
+                    <div data-preview-view="video" class="hidden space-y-2.5">
+                      <div class="h-64 rounded-2xl bg-genix-void border border-genix-violet/45 p-4 flex flex-col justify-between">
+                        <div class="flex justify-between text-[10px] font-mono text-genix-violet">
+                          <span>VID_RECOVERED_04.mp4</span>
+                          <span>1080p • 60fps</span>
+                        </div>
+                        <div class="mx-auto w-14 h-14 rounded-full bg-genix-violet/20 border border-genix-violet flex items-center justify-center text-genix-violet">
+                          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                        </div>
+                        <div class="space-y-2">
+                          <div class="w-full h-1.5 rounded-full bg-genix-elevated overflow-hidden">
+                            <div id="sim-video-seek" class="h-full bg-gradient-to-r from-genix-violet to-genix-cyan transition-all duration-300" style="width: 36%;"></div>
+                          </div>
+                          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <span>00:14 / 00:38</span>
+                            <button type="button" id="sim-media-play-btn" class="px-2.5 py-0.5 rounded bg-genix-elevated text-white border border-genix-border">Pause</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-[11px] font-mono text-slate-400">Source: <span class="text-genix-violet">Hidden Trash Container (.mp4)</span></div>
+                    </div>
+
+                    <div data-preview-view="audio" class="hidden space-y-2.5">
+                      <div class="h-64 rounded-2xl bg-genix-void border border-genix-emerald/45 p-5 flex flex-col justify-between items-center text-center">
+                        <div class="text-[10px] font-mono text-genix-emerald">VOICE_MEMO_RAW.m4a</div>
+                        <div class="flex items-end justify-center gap-1.5 h-24">
+                          <span class="eq-bar w-2 h-16 rounded-full bg-genix-cyan" style="animation-delay: 0ms;"></span>
+                          <span class="eq-bar w-2 h-24 rounded-full bg-genix-emerald" style="animation-delay: 140ms;"></span>
+                          <span class="eq-bar w-2 h-14 rounded-full bg-genix-cyan" style="animation-delay: 280ms;"></span>
+                          <span class="eq-bar w-2 h-20 rounded-full bg-genix-emerald" style="animation-delay: 90ms;"></span>
+                          <span class="eq-bar w-2 h-12 rounded-full bg-genix-cyan" style="animation-delay: 210ms;"></span>
+                          <span class="eq-bar w-2 h-22 rounded-full bg-genix-emerald" style="animation-delay: 320ms;"></span>
+                          <span class="eq-bar w-2 h-16 rounded-full bg-genix-cyan" style="animation-delay: 170ms;"></span>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-300">Inline Audio Playback • 320 kbps</div>
+                      </div>
+                      <div class="text-[11px] font-mono text-slate-400">Source: <span class="text-genix-emerald">Magic-Byte Raw Detector (.tmp)</span></div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2">
+                    <div id="sim-preview-status" class="opacity-0 transition-opacity duration-300 text-[10px] font-mono text-center text-genix-emerald">
+                      Saved to /Pictures/GenixRecover
+                    </div>
+                    <button type="button" id="sim-preview-restore-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-genix-emerald to-genix-cyan text-genix-void font-bold text-xs">
+                      Restore This File to Gallery
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="how-to-use" class="relative py-24 bg-genix-void border-t border-genix-border/50">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="max-w-3xl mx-auto text-center mb-16 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-genix-cyan/10 border border-genix-cyan/30 text-xs font-mono text-genix-cyan mb-4">
+            <span>STEP-BY-STEP OPERATIONAL MANUAL</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white">How to Use GenixRecover</h2>
+          <p class="text-slate-400 mt-4 text-base sm:text-lg">
+            Follow these 8 clear steps from installing the signed APK through scanning, restoring directly to your Gallery, and optionally sanitizing free storage space.
+          </p>
+        </div>
+
+        <div class="relative pl-10 sm:pl-14 space-y-6">
+          <div class="absolute left-3.5 sm:left-5 top-4 bottom-4 w-0.5 bg-genix-border rounded-full overflow-hidden">
+            <div id="timeline-progress-beam" class="w-full bg-gradient-to-b from-genix-cyan via-genix-emerald to-genix-danger shadow-[0_0_12px_#00E5FF]" style="height: 0%;"></div>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">01</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Download &amp; Install the APK</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Download the signed release file (<span class="font-mono text-genix-cyan">GenixRecover_v1.0.0.apk</span>) from the official download button below. Uninstall any older test build first. When installing outside Google Play, allow <span class="text-white font-medium">"Install unknown apps"</span> for your browser. If Google Play Protect shows a verification prompt, tap <span class="font-mono text-genix-emerald">More details → Install anyway</span>.
+            </p>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">02</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Grant Deep Storage Access</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Launch GenixRecover. After the animated dark radar splash screen, tap <span class="text-white font-medium">Grant Storage Access</span>. On Android 11 and higher, toggle on <span class="font-mono text-genix-cyan">Allow access to manage all files</span> for GenixRecover and return to the app. On Android 8–10, allow standard storage access.
+            </p>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">03</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Configure Smart Engine Filters</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              On the Home Dashboard, verify your switches under <span class="text-white font-medium">Smart Engine Filters</span>. Keep <span class="text-genix-emerald font-medium">Deleted Photos Only</span>, <span class="text-genix-emerald font-medium">Deep Thumbdata Carving</span>, and <span class="text-genix-emerald font-medium">Smart Junk Blocker</span> turned ON for the cleanest deleted-photo discovery.
+            </p>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">04</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Start a Deep Scan</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Tap the glowing <span class="text-genix-cyan font-medium">Deep Photo Recovery</span> hero card, or select <span class="text-white">Deleted Videos</span>, <span class="text-white">Deleted Audio</span>, or <span class="text-white">Deleted Docs</span>. Watch live progress on the Radar Progress Screen, monitor active gallery items skipped in real time, preview discoveries, or tap <span class="font-mono text-white">Pause / Stop Scan</span> anytime.
+            </p>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">05</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Preview &amp; Select Files</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Once scanning finishes (or after stopping), tap <span class="text-white font-medium">View Recovered Files</span>. Narrow results using top source chips (<span class="font-mono text-genix-cyan">Trash</span>, <span class="font-mono text-genix-cyan">Hidden Cache</span>, <span class="font-mono text-genix-cyan">Thumbdata</span>, <span class="font-mono text-genix-cyan">Raw Trace</span>). Tap any item to open the built-in viewer — pinch or double-tap to zoom photos and play videos or audio inline.
+            </p>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">06</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Restore Directly to Gallery</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Tap <span class="text-genix-emerald font-medium">Restore This File to Gallery</span> inside any preview, or long-press / tap top-right checkboxes to multi-select and hit <span class="text-genix-emerald font-medium">Restore Now</span>. Restored files save cleanly into <span class="font-mono text-white">/Pictures/GenixRecover</span> and appear immediately in your phone Gallery.
+            </p>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">07</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Manage the Restored Vault</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              From the Home Dashboard, open the <span class="text-white font-medium">Restored Vault</span> bar to browse, inspect, or delete previously recovered files stored in <span class="font-mono text-genix-cyan">/Pictures/GenixRecover</span> without hunting through file managers.
+            </p>
+          </div>
+
+          <div class="timeline-step-card reveal relative rounded-2xl bg-genix-surface border border-genix-border p-6">
+            <div class="timeline-step-node absolute -left-[2.65rem] sm:-left-[3.15rem] top-6 w-8 h-8 rounded-full bg-genix-void border-2 border-genix-border font-mono text-xs font-bold text-slate-300 flex items-center justify-center">08</div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-2">Permanently Erase Deleted Traces (Optional)</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Before selling or gifting your phone, open <span class="text-genix-danger font-medium">Wipe Free Space</span> from the Home Dashboard, choose Quick (512 MB), Deep (2 GB), or Full Safe Wipe, and tap <span class="text-white font-medium">Start Free Space Wipe</span>. Active apps and files stay completely safe while unallocated free blocks are overwritten with random data and cleaned automatically.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-10 reveal rounded-2xl bg-genix-elevated/60 border border-genix-cyan/35 p-6 flex flex-col sm:flex-row gap-4 items-start">
+          <div class="w-10 h-10 rounded-xl bg-genix-cyan/15 border border-genix-cyan/40 flex items-center justify-center text-genix-cyan shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="font-display font-bold text-white text-base mb-1">Technical Transparency Note (Non-Root Android 10+)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              On modern non-rooted Android devices (Android 10+), <span class="text-white font-medium">File-Based Encryption (FBE)</span> and flash <span class="text-white font-medium">TRIM</span> permanently destroy encryption keys once raw blocks are unlinked. GenixRecover operates honestly within Android's security model by deeply scanning hidden caches, trash bins, unindexed raw traces, and <span class="font-mono text-genix-cyan">.thumbdata</span> binaries — recovering the maximum possible deleted media without root access.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="privacy" class="relative py-24 bg-genix-bg border-t border-genix-border/50 overflow-hidden">
+      <div class="absolute inset-0 shield-parallax-bg pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-10 items-center">
+
+          <div class="lg:col-span-6 space-y-6 reveal">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-genix-emerald/10 border border-genix-emerald/30 text-xs font-mono text-genix-emerald">
+              <span>100% OFFLINE &amp; ANTI-RECOVERY SANITIZER</span>
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
+              Your Media Never Leaves Your Device.
+            </h2>
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+              GenixRecover runs completely offline on-device with zero remote servers, zero cloud uploads, and zero background analytics. And when you want deleted traces gone forever, the built-in <span class="text-genix-danger font-semibold">Secure Wipe Free Space</span> tool overwrites unallocated blocks safely.
+            </p>
+
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+              <div class="rounded-2xl bg-genix-surface/90 border border-genix-border p-4">
+                <div class="text-xs font-mono text-genix-emerald mb-1">ZERO SERVERS</div>
+                <div class="font-display font-semibold text-white mb-1">Air-Gapped Workflow</div>
+                <p class="text-xs text-slate-400 leading-relaxed">Works seamlessly in Airplane Mode. No account sign-in or internet permission needed.</p>
+              </div>
+              <div class="rounded-2xl bg-genix-surface/90 border border-genix-border p-4">
+                <div class="text-xs font-mono text-genix-cyan mb-1">ZERO TRACKERS</div>
+                <div class="font-display font-semibold text-white mb-1">No Telemetry or Ads SDKs</div>
+                <p class="text-xs text-slate-400 leading-relaxed">No behavioral profiling, hidden background jobs, or third-party data harvesting.</p>
+              </div>
+              <div class="rounded-2xl bg-genix-surface/90 border border-genix-border p-4">
+                <div class="text-xs font-mono text-genix-danger mb-1">FD.SYNC() ENTROPY</div>
+                <div class="font-display font-semibold text-white mb-1">Permanent Trace Eraser</div>
+                <p class="text-xs text-slate-400 leading-relaxed">Flushes cryptographic random bytes across free storage blocks and deletes temp buffers automatically.</p>
+              </div>
+              <div class="rounded-2xl bg-genix-surface/90 border border-genix-border p-4">
+                <div class="text-xs font-mono text-genix-amber mb-1">250 MB SAFETY MARGIN</div>
+                <div class="font-display font-semibold text-white mb-1">Zero Risk to Active Files</div>
+                <p class="text-xs text-slate-400 leading-relaxed">Full Safe Wipe always preserves a 250 MB system buffer so Android stays stable and active data stays untouched.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 reveal-scale">
+            <div class="rounded-3xl bg-genix-surface border border-genix-danger/45 p-6 sm:p-8 shadow-2xl shadow-genix-danger/10">
+              <div class="flex items-center justify-between gap-3 mb-6">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-genix-danger/15 border border-genix-danger/40 flex items-center justify-center text-genix-danger">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7.5 3v5.5c0 4.8-3.2 8.7-7.5 9.5-4.3-.8-7.5-4.7-7.5-9.5V6L12 3z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="font-display text-xl font-bold text-white">Secure Wipe Free Space</h3>
+                    <div id="wipe-target-label" class="text-xs font-mono text-genix-danger">Quick Sanitize • 512 MB</div>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-genix-emerald/15 text-genix-emerald text-[11px] font-mono">Safe Demo</span>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-2.5 mb-6">
+                <button type="button" data-wipe-mode="quick" class="p-3 rounded-xl border bg-genix-danger/20 border-genix-danger text-white text-left transition-colors">
+                  <div class="text-xs font-bold">Quick Sanitize</div>
+                  <div class="text-[11px] font-mono text-slate-300 mt-0.5">512 MB Pass</div>
+                </button>
+                <button type="button" data-wipe-mode="deep" class="p-3 rounded-xl border bg-genix-void/70 border-genix-border text-slate-300 text-left hover:border-genix-danger/60 transition-colors">
+                  <div class="text-xs font-bold">Deep Sanitize</div>
+                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">2 GB Pass</div>
+                </button>
+                <button type="button" data-wipe-mode="full" class="p-3 rounded-xl border bg-genix-void/70 border-genix-border text-slate-300 text-left hover:border-genix-danger/60 transition-colors">
+                  <div class="text-xs font-bold">Full Safe Wipe</div>
+                  <div class="text-[11px] font-mono text-slate-400 mt-0.5">250 MB Buffer</div>
+                </button>
+              </div>
+
+              <div class="rounded-2xl bg-genix-void/85 border border-genix-border p-4 mb-5">
+                <div class="flex items-center justify-between text-xs font-mono mb-2">
+                  <span class="text-slate-400">FREE BLOCK SANITIZATION</span>
+                  <span id="wipe-demo-pct" class="text-genix-danger font-bold">0%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-genix-elevated overflow-hidden">
+                  <div id="wipe-demo-bar" class="h-full bg-gradient-to-r from-genix-danger via-amber-500 to-genix-emerald transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <div id="wipe-demo-status" class="mt-3 text-xs font-mono text-slate-300">
+                  Ready • Active photos, apps &amp; user files stay untouched
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs text-genix-emerald font-mono">
+                  <span class="w-2 h-2 rounded-full bg-genix-emerald"></span>
+                  <span>Active Files: Protected</span>
+                </div>
+                <button type="button" id="wipe-demo-start" class="px-5 py-2.5 rounded-xl bg-genix-danger text-white font-semibold text-sm hover:brightness-110 transition-all shadow-lg shadow-genix-danger/25">
+                  Simulate Safe Wipe
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="relative py-24 bg-genix-void border-t border-genix-border/50">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="reveal-scale rounded-3xl bg-gradient-to-br from-genix-surface via-genix-bg to-genix-surface border border-genix-cyan/40 p-8 sm:p-12 shadow-2xl shadow-genix-cyan/10 relative overflow-hidden">
+          <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-genix-cyan/10 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-genix-emerald/10 blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+
+            <div class="lg:col-span-7 space-y-5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-genix-emerald/15 border border-genix-emerald/40 text-xs font-mono text-genix-emerald">
+                <span>OFFICIAL SIGNED RELEASE</span>
+              </div>
+
+              <div class="flex items-center gap-4">
+                <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="GenixRecover Release Icon" class="w-16 h-16 rounded-2xl border border-genix-cyan/40 bg-genix-void p-1.5" />
+                <div>
+                  <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Download <span data-config-text="appName">GenixRecover</span></h2>
+                  <p class="text-sm font-mono text-slate-400 mt-0.5">Package: <span data-config-text="packageName" class="text-genix-cyan">com.mkctgenix.genixrecover</span></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div class="rounded-xl bg-genix-void/80 border border-genix-border p-3.5">
+                  <div class="text-[11px] font-mono text-slate-400">VERSION</div>
+                  <div class="font-mono text-sm font-bold text-white mt-0.5">v<span data-config-text="version">1.0.0</span></div>
+                </div>
+                <div class="rounded-xl bg-genix-void/80 border border-genix-border p-3.5">
+                  <div class="text-[11px] font-mono text-slate-400">MIN ANDROID</div>
+                  <div data-config-text="minAndroid" class="font-mono text-sm font-bold text-white mt-0.5">Android 8.0+ (API 26)</div>
+                </div>
+                <div class="rounded-xl bg-genix-void/80 border border-genix-border p-3.5">
+                  <div class="text-[11px] font-mono text-slate-400">ARCHITECTURE</div>
+                  <div data-config-text="architecture" class="font-mono text-sm font-bold text-genix-cyan mt-0.5">Kotlin + Jetpack Compose</div>
+                </div>
+                <div class="rounded-xl bg-genix-void/80 border border-genix-border p-3.5">
+                  <div class="text-[11px] font-mono text-slate-400">APK SIZE</div>
+                  <div data-config-text="apkSize" class="font-mono text-sm font-bold text-genix-emerald mt-0.5">[APK Size, e.g. 12.4 MB]</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col items-stretch gap-4 bg-genix-void/75 border border-genix-border rounded-2xl p-6">
+              <div class="text-xs font-mono text-slate-400 uppercase tracking-wider">Direct Release Package</div>
+              <div class="font-mono text-xs text-slate-300 bg-genix-surface border border-genix-border rounded-lg px-3 py-2 truncate">
+                GenixRecover_v<span data-config-text="version">1.0.0</span>.apk
+              </div>
+              <a data-config-download data-download-trigger="direct" href="#download" class="cta-glow w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-gradient-to-r from-genix-emerald to-genix-cyan text-genix-void font-bold text-base hover:scale-[1.02] transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 18h16" />
+                </svg>
+                <span>Download Signed APK</span>
+              </a>
+              <div class="text-[11px] text-slate-400 leading-relaxed">
+                Signed release build by <span data-config-text="developer" class="text-white font-medium">Malith Poorna</span>. Runs 100% offline. If Google Play Protect prompts on sideload, tap <span class="text-genix-cyan font-mono">More details → Install anyway</span>.
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="faq" class="relative py-24 bg-genix-bg border-t border-genix-border/50">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <div class="max-w-3xl mx-auto text-center mb-14 reveal">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-genix-cyan/10 border border-genix-cyan/30 text-xs font-mono text-genix-cyan mb-4">
+            <span>FREQUENTLY ASKED QUESTIONS</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white">Answers Without Marketing Fluff</h2>
+        </div>
+
+        <div class="space-y-3.5 reveal">
+
+          <div class="faq-item open rounded-2xl bg-genix-surface border border-genix-border overflow-hidden">
+            <button type="button" aria-expanded="true" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left">
+              <span class="font-display font-semibold text-base sm:text-lg text-white">How does No-Root recovery really work on Android 10+?</span>
+              <svg class="faq-chevron w-5 h-5 text-genix-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <div class="faq-inner px-6 pb-5 text-sm text-slate-300 leading-relaxed">
+                Modern non-rooted Android devices enforce File-Based Encryption (FBE) and flash TRIM, which permanently erase cryptographic keys once unlinked raw blocks are trimmed. Instead of making impossible claims, GenixRecover deeply scans hidden app caches, system trash bins, extension-less raw files (<span class="font-mono text-white">.0, .tmp, .bak, .nomedia</span>), and <span class="font-mono text-genix-cyan">.thumbdata3 / .thumbdata4</span> binaries to recover the maximum possible deleted traces without root.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item rounded-2xl bg-genix-surface border border-genix-border overflow-hidden">
+            <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left">
+              <span class="font-display font-semibold text-base sm:text-lg text-white">Why does Google Play Protect appear when installing the APK?</span>
+              <svg class="faq-chevron w-5 h-5 text-genix-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <div class="faq-inner px-6 pb-5 text-sm text-slate-300 leading-relaxed">
+                Android automatically shows a Play Protect verification dialog for independently distributed APKs installed outside Google Play — especially utilities that request All Files Access for deep local scanning. Simply tap <span class="font-mono text-genix-emerald">More details → Install anyway</span>. GenixRecover operates 100% offline with zero trackers or server calls.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item rounded-2xl bg-genix-surface border border-genix-border overflow-hidden">
+            <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left">
+              <span class="font-display font-semibold text-base sm:text-lg text-white">Why does the "Gallery Skipped" counter matter?</span>
+              <svg class="faq-chevron w-5 h-5 text-genix-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <div class="faq-inner px-6 pb-5 text-sm text-slate-300 leading-relaxed">
+                The <span class="font-mono text-genix-amber">Gallery Skipped</span> counter proves the 3-Layer Deleted-Only Filter is actively filtering out your existing gallery images, duplicate cached copies (CRC32), and matching thumbnails (64-bit dHash ≤ 6 bits). That keeps your results screen clean and focused strictly on deleted files.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item rounded-2xl bg-genix-surface border border-genix-border overflow-hidden">
+            <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left">
+              <span class="font-display font-semibold text-base sm:text-lg text-white">Is Wipe Free Space safe for my active photos and installed apps?</span>
+              <svg class="faq-chevron w-5 h-5 text-genix-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <div class="faq-inner px-6 pb-5 text-sm text-slate-300 leading-relaxed">
+                Yes. Wipe Free Space only writes temporary random-byte files into unallocated free space using <span class="font-mono text-white">fd.sync()</span> and automatically deletes those temporary files upon completion or cancellation. Full Safe Wipe retains a <span class="font-mono text-genix-emerald">250 MB safety buffer</span>, leaving every existing photo, document, and app untouched.
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item rounded-2xl bg-genix-surface border border-genix-border overflow-hidden">
+            <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left">
+              <span class="font-display font-semibold text-base sm:text-lg text-white">Where are restored files saved and do they show up in Gallery?</span>
+              <svg class="faq-chevron w-5 h-5 text-genix-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="faq-body">
+              <div class="faq-inner px-6 pb-5 text-sm text-slate-300 leading-relaxed">
+                Every restored file is copied cleanly to <span class="font-mono text-genix-emerald">/Pictures/GenixRecover</span> and immediately indexed via <span class="font-mono text-white">MediaScannerConnection</span> so it appears in your phone Gallery right away, as well as inside GenixRecover's Restored Vault screen.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-20 reveal">
+          <div class="text-center mb-8">
+            <div class="text-xs font-mono uppercase tracking-[0.22em] text-slate-400">MKCT GENIX SOFTWARE ECOSYSTEM</div>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-5">
+            <div class="float-badge rounded-2xl bg-genix-surface border border-genix-cyan/35 p-5 flex items-center gap-4">
+              <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="GenixRecover Ecosystem Icon" class="w-14 h-14 rounded-xl bg-genix-void p-1.5 border border-genix-cyan/30 shrink-0" />
+              <div>
+                <div class="font-display font-bold text-white">GenixRecover</div>
+                <div class="text-xs text-genix-cyan font-mono">Offline Media Forensics</div>
+              </div>
+            </div>
+
+            <div class="float-badge-alt rounded-2xl bg-genix-surface border border-genix-violet/40 p-5 flex items-center gap-4">
+              <img data-config-logo="ecosystemLogo" src="assets/logos/yozora-logo.png" alt="Yozora Ecosystem Icon" class="w-14 h-14 rounded-xl bg-genix-void p-1.5 border border-genix-violet/35 shrink-0" />
+              <div>
+                <div class="font-display font-bold text-white">Yozora</div>
+                <div class="text-xs text-genix-violet font-mono">MKCT GENIX Sibling App</div>
+              </div>
+            </div>
+
+            <div class="float-badge rounded-2xl bg-genix-surface border border-genix-emerald/35 p-5 flex items-center justify-center">
+              <img data-config-logo="studioLogo" src="assets/logos/mkct-genix-logo.png" alt="MKCT GENIX Studio Logo" class="h-10 w-auto object-contain" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative bg-genix-void pt-14 pb-10">
+    <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-genix-cyan/50 to-transparent"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+      <div class="grid md:grid-cols-12 gap-10 pb-10 border-b border-genix-border/60">
+
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <img data-config-logo="mainAppLogo" src="assets/logos/app-logo.png" alt="GenixRecover Footer Logo" class="w-10 h-10 rounded-xl border border-genix-cyan/35 bg-genix-surface p-1" />
+            <div>
+              <div data-config-text="appName" class="font-display text-lg font-bold text-white">GenixRecover</div>
+              <div class="text-xs font-mono text-slate-400">v<span data-config-text="version">1.0.0</span> • <span data-config-text="packageName">com.mkctgenix.genixrecover</span></div>
+            </div>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed max-w-md">
+            Native Android deleted-media recovery utility engineered with Kotlin and Jetpack Compose. 100% offline processing with zero cloud uploads or analytics.
+          </p>
+          <div class="pt-1">
+            <img data-config-logo="studioLogo" src="assets/logos/mkct-genix-logo.png" alt="Powered by MKCT GENIX" class="h-8 w-auto object-contain" />
+          </div>
+        </div>
+
+        <div class="md:col-span-3 space-y-3">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Quick Links</div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li><a href="#engine" class="hover:text-genix-cyan transition-colors">3-Layer Engine</a></li>
+            <li><a href="#features" class="hover:text-genix-cyan transition-colors">Core Features</a></li>
+            <li><a href="#simulator" class="hover:text-genix-cyan transition-colors">Live UI Simulator</a></li>
+            <li><a href="#how-to-use" class="hover:text-genix-cyan transition-colors">8-Step User Guide</a></li>
+            <li><a href="#privacy" class="hover:text-genix-cyan transition-colors">Privacy &amp; Wipe Free Space</a></li>
+            <li><a href="#download" class="hover:text-genix-cyan transition-colors">Download Official APK</a></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-4 space-y-3">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400">Developer &amp; Support</div>
+          <div class="text-sm text-slate-300 space-y-1.5">
+            <div>Developed by <span data-config-text="developer" class="text-white font-semibold">Malith Poorna</span></div>
+            <div>Powered by <span data-config-text="brandOwner" class="text-genix-cyan font-semibold">MKCT GENIX</span></div>
+            <div class="pt-1">
+              Support: <a data-config-email href="#download" class="font-mono text-xs text-genix-emerald hover:underline">[Support Email]</a>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed pt-2">
+            Privacy Disclaimer: GenixRecover performs all media indexing, binary carving, dHash comparisons, and free-space sanitization locally on your Android device without transmitting personal files externally.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-mono">
+        <div>&copy; 2026 <span data-config-text="brandOwner">MKCT GENIX</span>. All rights reserved.</div>
+        <div><span data-config-text="appName">GenixRecover</span> • Developed by <span data-config-text="developer">Malith Poorna</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/three-scene.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/guard.js"></script>
+</body>
+</html>

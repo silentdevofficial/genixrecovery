@@ -1,0 +1,378 @@
+html {
+  scroll-behavior: smooth;
+  background-color: #050810;
+  color: #e2e8f0;
+}
+
+body {
+  background-color: #070b14;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050810;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #182338;
+  border-radius: 9999px;
+  border: 1px solid #23324d;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00e5ff;
+}
+
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #00e5ff 0%, #00e676 100%);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
+  z-index: 90;
+  pointer-events: none;
+  will-change: width;
+}
+
+.glass-nav {
+  background: rgba(5, 8, 16, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(35, 50, 77, 0.45);
+  transition: background-color 0.3s ease, backdrop-filter 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-nav.scrolled {
+  background: rgba(5, 8, 16, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom-color: rgba(0, 229, 255, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.perspective-stage {
+  perspective: 1200px;
+}
+
+.tilt-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.tilt-3d.is-resetting {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tilt-depth-sm {
+  transform: translateZ(16px);
+}
+
+.tilt-depth-md {
+  transform: translateZ(24px);
+}
+
+.tilt-depth-lg {
+  transform: translateZ(38px);
+}
+
+.bento-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(16, 24, 39, 0.92) 0%, rgba(7, 11, 20, 0.96) 100%);
+  border: 1px solid #23324d;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.14), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bento-card:hover::before {
+  opacity: 1;
+}
+
+.bento-card:hover {
+  border-color: rgba(0, 229, 255, 0.48);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 229, 255, 0.08);
+}
+
+.bento-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.radar-sweep {
+  background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.42) 0deg, rgba(0, 230, 118, 0.14) 52deg, transparent 88deg, transparent 360deg);
+  animation: radarSweep 3.2s linear infinite;
+}
+
+.radar-sweep-fast {
+  background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.52) 0deg, rgba(0, 230, 118, 0.16) 55deg, transparent 90deg, transparent 360deg);
+  animation: radarSweep 2.1s linear infinite;
+}
+
+.radar-sweep-paused {
+  animation-play-state: paused;
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar-pulse-ring {
+  animation: radarPulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.radar-pulse-ring-delay {
+  animation: radarPulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) 1.4s infinite;
+}
+
+@keyframes radarPulse {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+.cta-glow {
+  box-shadow: 0 0 24px rgba(0, 230, 118, 0.32), 0 0 48px rgba(0, 229, 255, 0.16);
+  animation: ctaPulse 3.4s ease-in-out infinite;
+}
+
+@keyframes ctaPulse {
+  0%, 100% {
+    box-shadow: 0 0 22px rgba(0, 230, 118, 0.32), 0 0 44px rgba(0, 229, 255, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 34px rgba(0, 230, 118, 0.55), 0 0 60px rgba(0, 229, 255, 0.28);
+  }
+}
+
+.float-badge {
+  animation: subtleFloat 5.2s ease-in-out infinite;
+}
+
+.float-badge-alt {
+  animation: subtleFloat 6.2s ease-in-out 1.2s infinite;
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.95) translateY(18px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-scale.is-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.engine-layer-card {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.45s ease;
+}
+
+.engine-layer-card.layer-active {
+  border-color: rgba(0, 229, 255, 0.65);
+  box-shadow: 0 0 32px rgba(0, 229, 255, 0.14);
+}
+
+.timeline-step-card {
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.timeline-step-card.step-active {
+  border-color: rgba(0, 229, 255, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 229, 255, 0.1);
+}
+
+.timeline-step-node {
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.timeline-step-card.step-active .timeline-step-node {
+  background-color: #00e5ff;
+  color: #050810;
+  border-color: #00e5ff;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.7);
+  transform: scale(1.08);
+}
+
+.sim-stage {
+  perspective: 1400px;
+}
+
+.sim-phone-shell {
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-phone-shell.is-flipping {
+  transform: rotateY(-12deg) scale(0.97);
+}
+
+.sim-screen {
+  display: none;
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+}
+
+.sim-screen.active {
+  display: flex;
+  animation: simFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes simFadeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.discovery-track {
+  display: flex;
+  gap: 0.5rem;
+  width: max-content;
+  animation: discoveryScroll 12s linear infinite;
+}
+
+.discovery-track.paused {
+  animation-play-state: paused;
+}
+
+@keyframes discoveryScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.faq-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-item.open .faq-body {
+  grid-template-rows: 1fr;
+}
+
+.faq-inner {
+  overflow: hidden;
+}
+
+.faq-chevron {
+  transition: transform 0.28s ease;
+}
+
+.faq-item.open .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.eq-bar {
+  animation: eqBounce 0.85s ease-in-out infinite alternate;
+}
+
+.eq-bar.paused {
+  animation-play-state: paused;
+}
+
+@keyframes eqBounce {
+  0% {
+    transform: scaleY(0.25);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.shield-parallax-bg {
+  background: radial-gradient(circle at 50% 45%, rgba(0, 229, 255, 0.11), rgba(255, 61, 113, 0.06) 40%, transparent 70%);
+}
+
+.cyber-grid-overlay {
+  background-image: linear-gradient(rgba(35, 50, 77, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(35, 50, 77, 0.18) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.device-mockup {
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 229, 255, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .radar-sweep,
+  .radar-sweep-fast,
+  .radar-pulse-ring,
+  .radar-pulse-ring-delay,
+  .cta-glow,
+  .float-badge,
+  .float-badge-alt,
+  .discovery-track,
+  .eq-bar {
+    animation: none !important;
+  }
+  .reveal,
+  .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .tilt-3d,
+  .sim-phone-shell,
+  .faq-body {
+    transition: none !important;
+  }
+}
