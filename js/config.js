@@ -7,7 +7,7 @@ const SITE_CONFIG = {
   minAndroid: "Android 8.0+ (API 26)",
   architecture: "Kotlin + Jetpack Compose",
   apkSize: "[APK Size, e.g. 1.23 MB]",
-  apkDownloadUrl: "[Direct Signed Release APK URL]",
+  apkDownloadUrl: "https://www.mediafire.com/file/m8luh6fhafii9hm/genixrecover%2528v1%2529.apk/file",
   supportEmail: "info.mkctgenix@gmail.com",
   logos: {
     mainAppLogo: "assets/logos/app-logo.png",
